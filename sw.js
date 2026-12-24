@@ -1,7 +1,7 @@
 /* Service worker: офлайн-режим.
    - data.json: network-first (новые данные из книги попадают в приложение), кэш — офлайн-фолбэк
    - остальные ассеты: cache-first */
-const CACHE = 'kontakty-v2';
+const CACHE = 'kontakty-v3';
 const ASSETS = [
   'index.html', 'app.js', 'style.css', 'manifest.json',
   'icon-192.png', 'icon-512.png', 'favicon.png', 'data.json'
