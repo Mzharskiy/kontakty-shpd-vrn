@@ -61,11 +61,24 @@ function buildUkFilter() {
   }
 }
 
+function wordMatch(hay, hayWords, w) {
+  if (!w) return true;
+  if (hay.includes(w)) return true;                 // полное вхождение
+  if (hayWords.some(hw => hw.startsWith(w))) return true; // первые буквы слова (ломоно→ломоносова)
+  // начальные буквы ряда слов (вул → в-у-л)
+  for (let i = 0; i < hayWords.length; i++) {
+    let init = '';
+    for (let j = i; j < hayWords.length && init.length < w.length; j++) init += hayWords[j][0];
+    if (init.startsWith(w)) return true;
+  }
+  return false;
+}
 function matches(r, q, uk) {
   if (uk && ukShort(r.e) !== uk) return false;
   if (!q) return true;
   const hay = `${r.b} ${r.c} ${r.d} ${r.e} ${r.p.join(' ')} ${r.pd || ''} ${r.f}`.toLowerCase();
-  return q.split(/\s+/).every(w => hay.includes(w));
+  const hayWords = hay.split(/\s+/).filter(Boolean);
+  return q.split(/\s+/).filter(Boolean).every(w => wordMatch(hay, hayWords, w));
 }
 
 function applyFilter() {
