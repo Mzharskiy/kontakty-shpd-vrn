@@ -64,7 +64,7 @@ function buildUkFilter() {
 function matches(r, q, uk) {
   if (uk && ukShort(r.e) !== uk) return false;
   if (!q) return true;
-  const hay = `${r.b} ${r.c} ${r.d} ${r.e} ${r.p.join(' ')} ${r.f}`.toLowerCase();
+  const hay = `${r.b} ${r.c} ${r.d} ${r.e} ${r.p.join(' ')} ${r.pd || ''} ${r.f}`.toLowerCase();
   return q.split(/\s+/).every(w => hay.includes(w));
 }
 
@@ -97,6 +97,7 @@ function renderPage() {
     if (r.c) badges.push(`<span class="badge dim">${esc(r.c)}</span>`);
     if (r.d) badges.push(`<span class="badge dim">ЕРП ${esc(r.d)}</span>`);
     if (r.e) badges.push(`<span class="badge">${esc(ukShort(r.e))}</span>`);
+    if (r.pd) badges.push(`<span class="badge pd">Подъезды с ТКД: ${esc(r.pd)}</span>`);
     const more = r.p.length > 3 ? `<div class="i-more">ещё ${r.p.length - 3} телефон(а) и контакты →</div>` :
                  (!r.p.length && r.f ? `<div class="i-more">контакты →</div>` : '');
     html += `<div class="item" data-i="${idx}">
@@ -131,6 +132,7 @@ function addSentinel() {
 function shareText(r) {
   const lines = [`📍 ${r.b}`];
   if (r.e) lines.push(`🏢 УК: ${ukShort(r.e)}`);
+  if (r.pd) lines.push(`🚪 Подъезды с ТКД: ${r.pd}`);
   if (r.f) lines.push(r.f);
   return lines.join('\n');
 }
@@ -161,6 +163,7 @@ function openModal(i) {
       ${r.c ? `<span class="badge dim">${esc(r.c)}</span>` : ''}
       ${r.d ? `<span class="badge dim">ЕРП ${esc(r.d)}</span>` : ''}
       ${r.e ? `<span class="badge">${esc(ukShort(r.e))}</span>` : ''}
+      ${r.pd ? `<span class="badge pd">Подъезды с ТКД: ${esc(r.pd)}</span>` : ''}
     </div>
     ${phones ? `<div class="m-sec"><h3>Телефоны</h3><div class="m-phones">${phones}</div></div>` : ''}
     ${links.length ? `<div class="m-sec"><h3>Почта и сайт</h3><div class="m-links">${links.join('')}</div></div>` : ''}
