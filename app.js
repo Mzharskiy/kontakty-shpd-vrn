@@ -61,30 +61,50 @@ function buildUkFilter() {
   }
 }
 
-function wordMatch(hay, hayWords, w) {
-  if (!w) return true;
-  if (hay.includes(w)) return true;                 // полное вхождение
-  if (hayWords.some(hw => hw.startsWith(w))) return true; // первые буквы слова (ломоно→ломоносова)
-  // начальные буквы ряда слов (вул → в-у-л)
-  for (let i = 0; i < hayWords.length; i++) {
-    let init = '';
-    for (let j = i; j < hayWords.length && init.length < w.length; j++) init += hayWords[j][0];
-    if (init.startsWith(w)) return true;
-  }
-  return false;
+// предвычисленные поля для быстрого поиска
+function prepRow(r) {
+  r.blow = (r.b || '').toLowerCase();
+  r.bw = r.blow.split(/\s+/).filter(Boolean);
+  r.bi = r.bw.map(w => w[0]).join('');                       // начальные буквы слов адреса: "вул1"
+  r.cdlow = ((r.c || '') + ' ' + (r.d || '') + ' ' + (r.pd || '')).toLowerCase();
+  r.elow = (r.e || '').toLowerCase();
+  r.flow = ((r.f || '') + ' ' + (r.p || []).join(' ')).toLowerCase();
 }
-function matches(r, q, uk) {
-  if (uk && ukShort(r.e) !== uk) return false;
-  if (!q) return true;
-  const hay = `${r.b} ${r.c} ${r.d} ${r.e} ${r.p.join(' ')} ${r.pd || ''} ${r.f}`.toLowerCase();
-  const hayWords = hay.split(/\s+/).filter(Boolean);
-  return q.split(/\s+/).filter(Boolean).every(w => wordMatch(hay, hayWords, w));
+
+// оценка: каждое слово запроса должно совпасть; чем точнее — тем выше балл
+function scoreRow(r, qwords) {
+  let total = 0;
+  for (const w of qwords) {
+    let s = 0;
+    if (r.bw.some(hw => hw.startsWith(w))) s = 20;          // первые буквы слова адреса (лом→ломоносова, 11→114)
+    else if (r.bi.includes(w)) s = 15;                       // начальные буквы ряда слов (вул)
+    else if (r.blow.includes(w)) s = 12;                     // вхождение в адрес (улица + дом)
+    else if (r.cdlow.includes(w)) s = 3;                     // место/ЕРП/подъезды
+    else if (r.flow.includes(w)) s = 1;                      // телефоны/почта
+    if (!s) return 0;
+    total += s;
+  }
+  return total;
 }
 
 function applyFilter() {
   const q = qEl.value.trim().toLowerCase();
   const uk = ukEl.value;
-  filtered = ROWS.filter(r => matches(r, q, uk));
+  const qwords = q ? q.split(/\s+/).filter(Boolean) : [];
+  const arr = [];
+  for (let i = 0; i < ROWS.length; i++) {
+    const r = ROWS[i];
+    if (uk && ukShort(r.e) !== uk) continue;
+    if (qwords.length) {
+      const s = scoreRow(r, qwords);
+      if (!s) continue;
+      arr.push({ r, s, i });
+    } else {
+      arr.push({ r, s: 1, i });
+    }
+  }
+  arr.sort((x, y) => y.s - x.s || x.i - y.i);
+  filtered = arr.map(x => x.r);
   rendered = 0;
   listEl.innerHTML = '';
   renderPage();
@@ -353,6 +373,7 @@ $('btn-install').addEventListener('click', async () => {
     const res = await fetch('data.json', { cache: 'force-cache' });
     const data = await res.json();
     ROWS = data.rows;
+    ROWS.forEach(prepRow);
   } catch (e) {
     loaderEl.textContent = 'Ошибка загрузки данных. Проверьте соединение.';
     return;
