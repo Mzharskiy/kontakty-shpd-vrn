@@ -55,6 +55,7 @@ main { padding: 12px 10px; max-width: 760px; margin: 0 auto; }
   background: #fff3c4; color: #141414; font-weight: 700;
 }
 .badge.dim { background: #f0f0ee; color: #737373; font-weight: 500; }
+.badge.pd { background: #141414; color: #ffc800; font-weight: 700; }
 .i-phones { margin-top: 9px; display: flex; flex-wrap: wrap; gap: 6px; }
 .pchip {
   display: inline-flex; align-items: center; gap: 5px;
